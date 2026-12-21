@@ -70,7 +70,7 @@ class LSCControllerPostFeedback extends LSCAbstractController {
     $post_id  = (int) $request->get_param('post_id');
     $vote     = $request->get_param('vote');  
 
-    if( ! get_post($post_id ) ) {
+    if( ! is_post_publicly_viewable($post_id ) ) {
       return new \WP_REST_Response( [ 'message' => __('Post not found', 'lsc-blocks') ], 404 );
     }
 
