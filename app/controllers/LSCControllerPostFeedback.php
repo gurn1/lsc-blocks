@@ -32,11 +32,15 @@ class LSCControllerPostFeedback extends LSCAbstractController {
         'endpoint' => 'feedback/(?P<post_id>\d+)',
         'handlers' => [
           [ 'methods' => 'GET', 'callback' => 'response' ],
-          [ 'methods' => 'POST', 'callback' => 'store', 'args' => [
-              'required'          => true,
-              'type'              => 'string',
-              'enum'              => ['yes', 'no'],
-              'sanitize_callback' => 'sanitize_text_field'
+          [ 
+            'methods' => 'POST', 
+            'callback' => 'store', 
+            'args' => [
+              'vote' => [
+                'required' => true,
+                'type'     => 'string',
+                'enum'     => ['yes', 'no'],
+              ],
             ],
           ],
         ],
@@ -49,9 +53,13 @@ class LSCControllerPostFeedback extends LSCAbstractController {
   }
 
   public function response( \WP_REST_Request $request ): \WP_REST_Response {
-    $args = $this->request( $request );
-    
-    return rest_ensure_request( $this->model->get( $args['post_id'] ) );
+    $post_id = $this->request( $request )['post_id'];
+
+    if ( ! is_post_publicly_viewable( $post_id ) ) {
+      return new \WP_REST_Response( [ 'message' => __('Post not found', 'lsc-blocks') ], 404 );
+    }
+
+    return rest_ensure_response( $this->model->get( $post_id ) );
   }
 
   public function count( int $post_id ): array {
