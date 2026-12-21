@@ -45,4 +45,11 @@ class LSCModelProjects extends LSCAbstractModel {
     ];
   }
 
+  /**
+   * Never list password-protected projects
+   */
+  public function get_items( array $args = [] ) {
+    return parent::get_items( array_merge( $args, [ 'has_password' => false ] ) );
+  }
+
 }
